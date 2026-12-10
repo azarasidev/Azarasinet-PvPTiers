@@ -394,8 +394,18 @@ const server = http.createServer((req, res) => {
     res.writeHead(404); return res.end('not found');
   }
 
-  if (req.method === 'GET' && (url.pathname === '/favicon.png' || url.pathname === '/favicon.ico' || url.pathname === '/logo.png' || url.pathname === '/apple-touch-icon.png' || url.pathname === '/apple-touch-icon-v2.png')) {
-    const file = path.join(__dirname, 'public', url.pathname === '/logo.png' ? 'logo.png' : url.pathname.startsWith('/apple-touch-icon') ? 'apple-touch-icon.png' : 'favicon.png');
+  // 静的画像 (固定ファイル名のみ。Azarasinet 共通デザインのロゴ/アイコンを含む)
+  const STATIC_FILES = {
+    '/favicon.png': 'favicon.png',
+    '/favicon.ico': 'favicon.png',
+    '/logo.png': 'logo.png',
+    '/azarasinet-logo.png': 'azarasinet-logo.png',
+    '/seal-icon.png': 'seal-icon.png',
+    '/apple-touch-icon.png': 'seal-icon.png',
+    '/apple-touch-icon-v2.png': 'seal-icon.png',
+  };
+  if (req.method === 'GET' && STATIC_FILES[url.pathname]) {
+    const file = path.join(__dirname, 'public', STATIC_FILES[url.pathname]);
     if (fs.existsSync(file)) {
       res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=600' });
       return fs.createReadStream(file).pipe(res);
